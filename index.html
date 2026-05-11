@@ -1850,11 +1850,10 @@ function saveKunci() {
   const kelas = document.getElementById('kunciKelas').value;
   const mapel = document.getElementById('kunciMapel').value;
   const sem = document.getElementById('kunciSemester').value;
-  gasCall('getSiswaByKelas', filterKelas, res => {
-      if (res.success) { showToast('Kunci jawaban berhasil disimpan!', 'success'); hideKunciForm(); }
-      else showToast('Gagal simpan: ' + res.error, 'error');
-    })
-    .saveKunciJawaban({ kelas, mapel, semester: sem, pg, uraian: state.kunciData.uraian, guru: state.guru.nama });
+  gasCall('saveKunciJawaban', { kelas, mapel, semester: sem, pg, uraian: state.kunciData.uraian, guru: state.guru.nama }, res => {
+    if (res.success) { showToast('Kunci jawaban berhasil disimpan!', 'success'); hideKunciForm(); }
+    else showToast('Gagal simpan: ' + res.error, 'error');
+  });
 }
 
 // ═══════════════════════════════════════════════════
@@ -2207,7 +2206,7 @@ function loadSiswaTable() {
   if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--gray-400);padding:20px">Memuat data...</td></tr>';
 
-  gasCall('replace', 'IPAS','IPAS', list => {
+  gasCall('getSiswaByKelas', filterKelas, list => {
       if (list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--gray-400);padding:24px">Belum ada data siswa untuk kelas ini</td></tr>';
         return;

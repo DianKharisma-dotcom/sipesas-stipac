@@ -1162,7 +1162,8 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbw0YTlDstB5_DjpZy26h3kC
  * Wrapper fetch() pengganti google.script.run
  */
 async function gasCall(method, params, successFn, failureFn) {
-  const failFn = failureFn || ((e) => showToast('Error: ' + (e.message || e), 'error'));
+  const okFn   = typeof successFn === 'function' ? successFn : null;
+  const failFn = typeof failureFn === 'function' ? failureFn : (e) => showToast('Error: ' + (e.message || e), 'error');
   try {
     const url = new URL(GAS_URL);
     url.searchParams.set('action', method);
@@ -1180,7 +1181,7 @@ async function gasCall(method, params, successFn, failureFn) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     if (data && data.__error) throw new Error(data.__error);
-    if (successFn) successFn(data);
+    if (okFn) okFn(data);
   } catch(e) {
     failFn(e);
   }
@@ -1556,7 +1557,7 @@ function periksaLoadDaftarSiswa(forceShow) {
 
   gasCall('getSiswaByKelas', kelas, data => { siswaList = data; siswaDone = true; tryRender(); }, () => { siswaList = []; siswaDone = true; tryRender(); });
 
-  gasCall('getHasilByKelasMapel', kelas, mapel, sem, data => { hasilList = data; hasilDone = true; tryRender(); }, () => { hasilList = []; hasilDone = true; tryRender(); });
+  gasCall('getHasilByKelasMapel', {kelas, mapel, semester: sem}, data => { hasilList = data; hasilDone = true; tryRender(); }, () => { hasilList = []; hasilDone = true; tryRender(); });
 }
 
 function renderDaftarSiswa(siswaList, hasilList) {
